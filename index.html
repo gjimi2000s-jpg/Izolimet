@@ -1,1 +1,203 @@
-<!doctype html><html lang="sq"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Izolimet"><link rel="apple-touch-icon" href="icon.svg"><title>Izolimet</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#101b25;color:white;margin:0;padding:16px}h1{margin:0}section{background:#203444;padding:12px;border-radius:16px;margin:12px 0}button,input{font:inherit;border:0;border-radius:9px;padding:10px}button{background:#314c60;color:white}button.active,#go{background:#1684b9;color:white}nav{display:flex;gap:5px;flex-wrap:wrap}#go{width:100%;font-weight:bold;padding:15px}svg{width:100%;display:block}input{width:100%;background:white;color:#10202c;text-align:center}label{font-size:12px;color:#c5e1ef}foreignObject input{padding:5px;font-size:15px}table{width:100%;text-align:right;font-size:14px}td,th{padding:5px;border-bottom:1px solid #456}small{color:#b8d0df}summary{cursor:pointer;padding:10px}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}nav button{padding:5px;min-height:90px;border:2px solid transparent}nav button.active{border-color:#a0d4ef}nav svg{width:100%;height:auto}</style><h1>Izolimet</h1><small>UNIK TERM · Armaflex në rroll</small><section><b>1. Zgjidh formën</b><nav id="nav"></nav></section><section><b>2. Shkruaj matjet në vizatim (mm)</b><svg id="drawing" viewBox="0 0 340 290"></svg><label>Trashësia e izolimit (mm)</label><input id="t" type="number" inputmode="decimal" value="19"><div id="segments"><label>Bashkimet e bërrylit</label><input id="n" type="number" inputmode="numeric" value="3"></div></section><button id="go">Llogarit prerjen</button><div id="out"></div><script>let mode=90;const $=s=>document.getElementById(s),f=x=>x.toFixed(1);function field(id,x,y,val,label){return '<text x="'+(x+43)+'" y="'+(y-5)+'" fill="#fff" text-anchor="middle" font-size="12">'+label+'</text><foreignObject x="'+x+'" y="'+y+'" width="86" height="40"><input xmlns="http://www.w3.org/1999/xhtml" id="'+id+'" type="number" inputmode="decimal" value="'+val+'"/></foreignObject>'}function thumb(a){let p='',extra='';if(typeof a==='number'){let z=a*Math.PI/180,x=65-40*Math.cos(z),y=65-40*Math.sin(z);p='M25 94 V65 A40 40 0 0 1 '+x+' '+y+' l'+(24*Math.sin(z))+' '+(-24*Math.cos(z));extra='<text x="92" y="92" fill="white" font-size="15" text-anchor="end">'+a+'°</text>';}else if(['T','T45','Y'].includes(a)){p=a==='T'?'M12 70H108 M60 70V12':a==='T45'?'M12 70H108 M48 70L100 18':'M60 96V65 L18 20 M60 65L102 20';}else if(a==='Gyp'){p='M25 85L95 25';}else if(a==='Kapak'){return '<svg viewBox="0 0 120 110"><ellipse cx="60" cy="55" rx="40" ry="31" fill="#42647b" stroke="#a0d4ef" stroke-width="4"/></svg>';}else if(a==='Bërryl reduktuar'){return '<svg viewBox="0 0 120 110"><path d="M12 100V65Q12 10 65 10L108 20V45L65 48Q48 48 48 70V100Z" fill="#42647b" stroke="#a0d4ef" stroke-width="3"/></svg>';}else if(a==='Katror'){return '<svg viewBox="0 0 120 110"><path d="M15 15H105V40L85 90H35L15 40Z" fill="#42647b" stroke="#a0d4ef" stroke-width="3"/><ellipse cx="60" cy="90" rx="25" ry="10" fill="#182b38" stroke="#a0d4ef" stroke-width="3"/></svg>';}else{return '<svg viewBox="0 0 120 110"><path d="'+(a==='Ekscentrik'?'M15 12H105V98H65L15 38Z':'M15 12H105L80 98H40Z')+'" fill="#42647b" stroke="#a0d4ef" stroke-width="3"/></svg>';}return '<svg viewBox="0 0 120 110"><path d="'+p+'" fill="none" stroke="#a0d4ef" stroke-width="25"/><path d="'+p+'" fill="none" stroke="#42647b" stroke-width="19"/>'+extra+'</svg>';} function draw(){let d=$('d')?.value||500,r=$('r')?.value||750,b=$('b')?.value||400;$('nav').innerHTML=[30,45,60,90,'T','T45','Gyp','Kapak','Reduktim','Ekscentrik','Bërryl reduktuar','Y','Katror'].map(a=>'<button aria-label="'+a+'" class="'+(a===mode?'active':'')+'" onclick="choose('+(typeof a==='string'?'&quot;'+a+'&quot;':a)+')">'+thumb(a)+'</button>').join('');$('segments').hidden=typeof mode==='string';let s;if(['Gyp','Kapak','Reduktim','Ekscentrik','Bërryl reduktuar','Y','Katror'].includes(mode)){s='<path d="M75 40 H265 L225 220 H115 Z" fill="#344f62" stroke="#91c7e4" stroke-width="3"/>'+field('d',5,45,d,'Ø1')+field('b',245,190,b,'Ø2')+field('r',125,120,r,'Gjatësia');if(mode==='Gyp'||mode==='Kapak')s='<rect x="90" y="45" width="160" height="175" rx="8" fill="#344f62" stroke="#91c7e4"/>'+field('d',5,45,d,'Ø gypit')+field('r',125,120,r,'Gjatësia');}else if(mode==='T'||mode==='T45'){s='<path d="M20 175H320 M170 175V25" stroke="#91c7e4" stroke-width="76" fill="none"/><path d="M20 175H320 M170 175V25" stroke="#344f62" stroke-width="65" fill="none"/><path d="M45 137V213 M132 55H208" stroke="white" stroke-dasharray="4 3"/>'+field('d',20,225,d,'Ø kryesor')+field('b',225,40,b,'Ø degës');}else{let a=mode*Math.PI/180,cx=200,cy=210,R=110,x=cx-R*Math.cos(a),y=cy-R*Math.sin(a),ex=x+45*Math.sin(a),ey=y-45*Math.cos(a);let p='M90 265 V210 A110 110 0 0 1 '+x+' '+y+' L'+ex+' '+ey;s='<path d="'+p+'" fill="none" stroke="#91c7e4" stroke-width="65"/><path d="'+p+'" fill="none" stroke="#344f62" stroke-width="55"/><path d="'+p+'" fill="none" stroke="#fff" stroke-dasharray="5 5"/><path d="M200 210H90 M57 245H123" stroke="#f9cf71" stroke-width="2"/><circle cx="200" cy="210" r="3" fill="#f9cf71"/><text x="205" y="185" fill="white">'+mode+'°</text>'+field('d',3,252,d,'Ø gypit')+field('r',215,218,r,'R në qendër');}$('drawing').innerHTML=s;$('out').innerHTML=''}function choose(a){mode=a;draw()}function pattern(name,C,H,fn){let pts=Array.from({length:97},(_,i)=>[C*i/96,...fn(i/96)]),p=(v,j)=>(15+v[0]*310/C)+' '+(155-v[j]*125/H),path='M'+pts.map(v=>p(v,2)).join(' L')+' L'+pts.slice().reverse().map(v=>p(v,1)).join(' L')+' Z';return '<section><h3>'+name+'</h3><b>'+f(C)+' × '+f(H)+' mm</b><svg viewBox="0 0 340 175"><path d="'+path+'" fill="#121a20" stroke="#ff6767" stroke-width="2"/>'+pts.filter((_,i)=>i%12===0).map(v=>'<path d="M'+p(v,1)+' L'+p(v,2)+'" stroke="#81c5e8" stroke-dasharray="3 3"/>').join('')+'</svg><small>Vija e kuqe = prerja. Skicë jo 1:1.</small><details><summary>Matjet për shënim në fletë</summary><table><tr><th>X</th><th>Y poshtë</th><th>Y lart</th></tr>'+pts.filter((_,i)=>i%4===0).map(v=>'<tr>'+v.map(x=>'<td>'+f(x)+'</td>').join('')+'</tr>').join('')+'</table></details></section>'}function calc(){let D=+$('d').value,t=+$('t').value,C=Math.PI*(D+t),q=(D+t)/2;if(!(D>0&&t>=0))return alert('Kontrollo diametrin dhe trashësinë');let h='';if(mode==='Gyp'){let L=+$('r').value;if(!(L>0))return alert('Vendos gjatësinë');h=pattern('Fleta e gypit',C,L,u=>[0,L]);}else if(mode==='Kapak'){h='<section><h3>Kapak rrethor</h3><p>Diametri i diskut: '+f(D)+' mm (pa mbivendosje)</p><svg viewBox="0 0 340 200"><circle cx="170" cy="100" r="85" fill="#121a20" stroke="#ff6767" stroke-width="2"/></svg></section>';}else if(mode==='Reduktim'){let B=+$('b').value,L=+$('r').value;if(!(B>0&&B<D&&L>0))return alert('Ø2 duhet më i vogël se Ø1; vendos gjatësinë');let a=(D+t)/2,b=(B+t)/2,g=Math.hypot(L,a-b),ro=g*a/(a-b),ri=g*b/(a-b),ang=2*Math.PI*a/ro;let scale=130/ro,pt=(r,u)=>[170+r*scale*Math.cos(u-ang/2-Math.PI/2),155+r*scale*Math.sin(u-ang/2-Math.PI/2)].join(' '),p=Array.from({length:101},(_,i)=>pt(ro,ang*i/100)).concat(Array.from({length:101},(_,i)=>pt(ri,ang*(100-i)/100)));h='<section><h3>Shablloni i reduktimit</h3>Rrezja e jashtme: '+f(ro)+' mm<br>Rrezja e brendshme: '+f(ri)+' mm<br>Këndi: '+f(ang*180/Math.PI)+'°<svg viewBox="0 0 340 300"><path d="M'+p.join(' L')+' Z" fill="#121a20" stroke="#ff6767" stroke-width="2"/></svg></section>';}else if(['Ekscentrik','Bërryl reduktuar','Y','Katror','T45'].includes(mode)){ $('out').innerHTML='<section>Ky model kërkon shabllon të veçantë. Llogaritja ende nuk është gati; mos e përdor për prerje.</section>';return;}else if(mode==='T'){let B=+$('b').value,b=(B+t)/2;if(!(B>0&&B<=D))return alert('Dega duhet të jetë më e vogël ose e barabartë me gypin kryesor');let H=q-Math.sqrt(Math.max(0,q*q-b*b));h='<section>Shablloni i zgavrës së degës T, për lidhje pingule. Për gjatësinë e degës shto pjesën e drejtë sipas matjes. Vrima në izolimin kryesor shënohet në vend.</section>'+pattern('Prerja e degës',2*Math.PI*b,H||1,u=>[0,q-Math.sqrt(Math.max(0,q*q-b*b*Math.sin(2*Math.PI*u)**2))]);}else{let R=+$('r').value,N=+$('n').value;if(!(R>D/2+t&&Number.isInteger(N)&&N>=2&&N<=30))return alert('Kontrollo rrezen dhe bashkimet (2–30)');let k=Math.tan(mode*Math.PI/360/N),m=(R+q)*k,v=u=>(R+q*Math.cos(2*Math.PI*u))*k;h=pattern('Pjesët fundore × 2',C,m,u=>[0,v(u)])+pattern('Pjesët e mesit × '+(N-1),C,2*m,u=>[m-v(u),m+v(u)]);} $('out').innerHTML=h+'<small>Model gjeometrik në shtresën e mesit të izolimit. Për bërryla të lakuar është përafrim; provo me letër dhe kontrollo perimetrin real para prerjes. Pa rezervë ngjitjeje.</small>';$('out').scrollIntoView({behavior:'smooth'})}$('go').onclick=calc;draw()</script></html>
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Izolimet"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0f202c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><title>Izolimet</title>
+<style>
+:root{color-scheme:dark;--bg:#0f202c;--panel:#1a3040;--line:#365366;--ink:#eef7fb;--muted:#a5c0ce;--blue:#86d9ff;--red:#ed5148}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.45;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}main{max-width:740px;margin:auto}header{display:flex;align-items:center;gap:12px;margin:6px 0 20px}header img{width:54px;height:54px;border-radius:14px}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.6px}h2{font-size:21px}h3{font-size:17px}small,.muted{color:var(--muted);font-size:13px}button,input,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;border-radius:12px;min-height:44px;color:var(--ink);background:#284557}button:active{filter:brightness(1.18)}button.primary{background:#88dbff;color:#10222e;font-weight:750;width:100%;padding:14px;margin-top:12px}button.back{background:transparent;color:var(--blue);font-weight:650;padding:6px 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffe18a;outline-offset:2px}section,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.tile{background:linear-gradient(150deg,#254559,#192f3d);border:1px solid #36596b;padding:7px;min-width:0;aspect-ratio:1;display:grid;place-items:center;position:relative}.tile svg{width:100%;height:auto;max-height:130px}.angle{position:absolute;bottom:5px;right:8px;font-size:13px;font-weight:700;color:white;background:#0f202caa;padding:1px 5px;border-radius:5px}.diagram{position:relative;width:100%;aspect-ratio:340/290;max-width:460px;margin:8px auto;background:#102431;border:1px solid #355363;border-radius:14px;overflow:hidden}.diagram>svg{position:absolute;width:100%;height:100%;inset:0}.field{position:absolute;width:27%;display:flex;flex-direction:column;gap:3px;transform:translate(-50%,-50%);text-align:center;z-index:1}.field span{font-size:12px;font-weight:700;color:#f9e19a;text-shadow:0 1px 3px #000;white-space:nowrap}.field input,.option input,.option select{border:1px solid #7199ad;border-radius:9px;color:#11232f;background:#f4fbff;min-width:0;width:100%;padding:9px 5px;text-align:center;font-size:17px;font-weight:650;min-height:42px}.field input{background:#f6fbff}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.option{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.option.full{grid-column:1/-1}.notice{font-size:13px;color:#c7dfed;background:#142936;padding:11px;border-radius:10px;margin-top:10px}.warn{background:#503a23;color:#ffe2ac;padding:12px;border-radius:10px;margin:10px 0}.err{color:#ffaaa2;margin:10px 0}.result-head{margin:20px 0 8px}.pattern{padding:13px}.pattern h3{margin-bottom:3px}.dim{font-size:20px;color:var(--blue);font-weight:750;margin:4px 0}.paper{background:#f5f8fa;color:#132834;border-radius:10px;padding:6px;margin:10px 0}.paper svg{display:block;width:100%;height:auto}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.actions button{background:#2b4a5d;padding:8px 12px;font-size:14px;flex:1}details{margin-top:9px}summary{cursor:pointer;color:var(--blue);padding:9px 0;font-size:14px;font-weight:650}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;border-bottom:1px solid var(--line)}th{color:var(--muted)}a{color:var(--blue)}[hidden]{display:none!important}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{aspect-ratio:1.15}}@media print{body{background:white;color:black}header,#home,#editor,.actions,.notice,.warn,details{display:none!important}.pattern{border:0;background:white;break-inside:avoid}.dim{color:black}.paper{border:1px solid #aaa}}
+</style>
+</head>
+<body><main>
+<header><img src="icon.svg" alt=""><div><h1>Izolimet</h1><small>UNIK TERM · Armaflex në rroll</small></div></header>
+<div id="home"><h2>Zgjidh figurën</h2><div class="tiles" id="tiles"></div></div>
+<div id="editor" hidden><button class="back" id="back">‹ Të gjitha figurat</button><h2 id="title"></h2><section><p class="muted">Vendosi matjet reale në mm.</p><div class="diagram" id="diagram"></div><div class="options" id="options"></div><div id="hint" class="notice"></div><button class="primary" id="go">Llogarit prerjen</button><div id="error" class="err" role="alert"></div></section></div>
+<div id="out" aria-live="polite"></div><footer class="muted" style="text-align:center;margin-top:20px">Izolimet · 3.0</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),pi=Math.PI,tau=2*pi,rad=a=>a*pi/180,fmt=x=>(Math.round(x*10)/10).toFixed(1).replace(/\.0$/,'');
+const NPTS=48;
+const catalog=[
+ {id:'e30',name:'Bërryl 30°',angle:30},{id:'e45',name:'Bërryl 45°',angle:45},{id:'e60',name:'Bërryl 60°',angle:60},{id:'e90',name:'Bërryl 90°',angle:90},
+ {id:'er',name:'Bërryl i reduktuar'},{id:'t90',name:'T 90°',angle:90},{id:'t45',name:'T 45°',angle:45},{id:'y',name:'Y simetrik'},
+ {id:'con',name:'Reduktim koncentrik'},{id:'ecc',name:'Reduktim ekscentrik'},{id:'sq',name:'Rreth në katror / drejtkëndësh'},{id:'pipe',name:'Gyp i drejtë'},{id:'cap',name:'Kapak rrethor'}
+];
+const metal='#557e96',rim='#b8def1',dark='#263f50';
+function tube(p,w=34){return '<path d="'+p+'" fill="none" stroke="'+rim+'" stroke-width="'+(w+4)+'" stroke-linejoin="round"/><path d="'+p+'" fill="none" stroke="'+metal+'" stroke-width="'+w+'" stroke-linejoin="round"/><path d="'+p+'" fill="none" stroke="#a5c4d4" stroke-width="1.5" stroke-dasharray="4 4"/>'}
+function oval(x,y,rx,ry){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+dark+'" stroke="'+rim+'" stroke-width="2"/>'}
+function sketch(id){
+ if(/^e[0-9]/.test(id)){let a=rad(+id.slice(1)),R=43,x=73-R*Math.cos(a),y=78-R*Math.sin(a),ex=x+26*Math.sin(a),ey=y-26*Math.cos(a);return tube('M30 103 V78 A43 43 0 0 1 '+x+' '+y+' L'+ex+' '+ey,29)+oval(30,103,15,5)}
+ if(id==='er')return '<path d="M14 103V75Q14 12 67 12L108 22V44L69 45Q52 46 52 78V103Z" fill="'+metal+'" stroke="'+rim+'" stroke-width="2.5"/><path d="M15 76H52 M25 40L59 56 M57 13L70 45" stroke="'+rim+'" opacity=".65"/>'+oval(33,103,19,6)+oval(108,33,4,11);
+ if(id==='t90'||id==='t45')return tube('M10 76H110',36)+tube(id==='t90'?'M60 76V12':'M45 76L100 21',23)+oval(10,76,5,18)+(id==='t90'?oval(60,12,12,4):'');
+ if(id==='y')return tube('M60 102V64 L22 15 M60 64L98 15',26)+oval(60,102,13,4);
+ if(id==='con'||id==='ecc'){let l=id==='con'?39:16,r=id==='con'?81:58;return '<path d="M16 29H104L'+r+' 94H'+l+'Z" fill="'+metal+'" stroke="'+rim+'" stroke-width="2.5"/>'+oval(60,29,44,10)+oval((l+r)/2,94,21,6)}
+ if(id==='sq')return '<path d="M12 24H108V52L85 95H35L12 52Z" fill="'+metal+'" stroke="'+rim+'" stroke-width="2.5"/><path d="M12 24L26 13H115L108 24 M108 24L115 13V47L108 52 M12 52L35 95 M108 52L85 95" fill="none" stroke="'+rim+'"/>'+oval(60,95,25,8);
+ if(id==='pipe')return '<path d="M24 22H96V94H24Z" fill="'+metal+'" stroke="'+rim+'" stroke-width="2"/>'+oval(60,22,36,10)+oval(60,94,36,10);
+ return '<ellipse cx="60" cy="58" rx="44" ry="23" fill="'+rim+'"/><ellipse cx="60" cy="53" rx="44" ry="23" fill="'+metal+'" stroke="'+rim+'" stroke-width="2"/>';
+}
+$('tiles').innerHTML=catalog.map(o=>'<button class="tile" type="button" data-id="'+o.id+'" aria-label="'+o.name+'"><svg viewBox="0 0 120 116" aria-hidden="true">'+sketch(o.id)+'</svg>'+(o.angle?'<span class="angle">'+o.angle+'°</span>':'')+'</button>').join('');
+let current=null,patterns=[];
+function opt(id,label,val,items){return '<label class="option"><span>'+label+'</span>'+(items?'<select id="'+id+'">'+items.map(x=>'<option value="'+x[0]+'" '+(String(x[0])===String(val)?'selected':'')+'>'+x[1]+'</option>').join('')+'</select>':'<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+val+'">')+'</label>'}
+function field(id,label,val,x,y){return '<label class="field" style="left:'+x+'%;top:'+y+'%"><span>'+label+'</span><input id="'+id+'" type="number" inputmode="decimal" step="any" min="0" value="'+val+'" aria-label="'+label+' në milimetra"></label>'}
+function persist(key,v){try{localStorage.setItem(key,v)}catch(e){}}
+function saved(key,v){try{return localStorage.getItem(key)||v}catch(e){return v}}
+function openFit(id){
+ current=catalog.find(o=>o.id===id);$('home').hidden=true;$('editor').hidden=false;$('title').textContent=current.name;$('out').innerHTML='';$('error').textContent='';
+ let fields='',opts=opt('t','Trashësia Armaflex (mm)',saved('izt',19))+opt('roll','Gjerësia e rrollit (mm)',saved('izroll',1000)),hint='',art='';
+ const fld=(...a)=>fields+=field(...a);
+ const lines=(d)=>'<path d="'+d+'" fill="none" stroke="#f9d67a" stroke-width="2" stroke-dasharray="4 3"/>';
+ if(/^e[0-9]/.test(id)||id==='er'){
+   art='<g transform="translate(65 32) scale(1.75)">'+sketch(id)+'</g>'+lines('M75 210H139 M150 172H225');
+   fld('d','Ø1',500,20,78);
+   if(id==='er'){fld('b','Ø2',400,80,18);opts+=opt('angle','Këndi',90,[[30,'30°'],[45,'45°'],[60,'60°'],[90,'90°']]);}
+   fld('r','R në qendër','',79,69);
+   opts+=opt('n',id==='er'?'Segmentet përgjatë kthesës':'Bashkimet e bërrylit',3,[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']]);
+   if(id!=='er')opts+=opt('c','Perimetri i matur (opsional)','');
+   hint=id==='er'?'Mat rrezen deri në vijën qendrore. Modeli supozon reduktim gradual dhe panele të veçanta.':'Mat rrezen deri në qendër (rrezja e brendshme e metalit + Ø/2). Bashkimet duhet të jenë me kënd të barabartë.';
+ }else if(id==='t90'||id==='t45'){
+   art='<g transform="translate(65 25) scale(1.75)">'+sketch(id)+'</g>'+lines('M36 158H304 M170 158V38');
+   fld('d','Ø kryesor',500,17,80);fld('b','Ø degës',400,82,18);
+   fld('l','L majtas','',19,17);fld('r','L djathtas','',82,80);opts+=opt('h','L e degës nga qendra (mm)','');
+   hint='Tri gjatësitë maten nga kryqëzimi i boshteve deri në fundet e gypave. Dega mund të jetë e reduktuar.';
+ }else if(id==='y'){
+   art='<g transform="translate(65 20) scale(1.75)">'+sketch(id)+'</g>';
+   fld('d','Ø (të tre)',500,50,85);fld('l','L degët','',83,18);fld('r','L hyrja','',19,72);
+   opts+=opt('angle','Këndi i secilës degë nga vazhdimi',45,[[30,'30°'],[45,'45°'],[60,'60°']]);hint='Y simetrik me 3 diametra të njëjtë; L matet nga kryqëzimi i boshteve deri në skaj.';
+ }else if(['con','ecc','sq'].includes(id)){
+   art='<g transform="translate(65 24) scale(1.75)">'+sketch(id)+'</g>'+lines('M70 65H270 M170 75V210');
+   fld('d',id==='sq'?'Ø rrethit':'Ø i madh',600,21,15);fld('r','L','',80,54);
+   if(id==='sq'){fld('b','Gjerësia B',500,70,86);fld('h','Lartësia H',400,30,86);hint='Ø i hyrjes së rrumbullakët (jo domosdoshmërisht më i madh se kutia), B dhe H të kanalit, dhe L ndërmjet dy planeve. Kalim me qendra të përbashkëta.'}
+   else{fld('b','Ø i vogël',400,26,85);hint='L është gjatësia pingule ndërmjet skajeve.'+(id==='ecc'?' Largësia mes qendrave E (p.sh. 100 mm për Ø600 → Ø400 me një anë të drejtë).':'');if(id==='ecc')opts+=opt('e','Zhvendosja e qendrave E (mm)','')}
+ }else{
+   art='<g transform="translate(65 25) scale(1.75)">'+sketch(id)+'</g>';
+   fld('d','Ø gypit',500,25,17);if(id==='pipe'){fld('r','Gjatësia','',79,68);opts+=opt('c','Perimetri i matur (opsional)','');hint='Mat perimetrin me një shirit Armaflex të trashësisë që do të përdorësh, pa e tendosur.'}
+   else{opts+=opt('capType','Pozicioni i kapakut',1,[[1,'Mbi izolimin anësor'],[0,'Brenda izolimit anësor']]);hint='Disk i rrafshët për fundin e gypit.';}
+ }
+ $('diagram').innerHTML='<svg viewBox="0 0 340 290" aria-hidden="true">'+art+'</svg>'+fields;$('options').innerHTML=opts;$('hint').textContent=hint;window.scrollTo(0,0)
+}
+$('tiles').addEventListener('click',e=>{let b=e.target.closest('button[data-id]');if(b)openFit(b.dataset.id)});
+$('back').onclick=()=>{$('editor').hidden=true;$('home').hidden=false;$('out').innerHTML='';window.scrollTo(0,0)};
+function read(id,allowZero=false){let e=$(id),v=e?+e.value:NaN;if(!e||e.value.trim()===''||!Number.isFinite(v)||v<0||(!allowZero&&v===0)||v>100000)throw Error('Plotëso matjen: '+(e?.getAttribute('aria-label')||e?.closest('label')?.innerText||id));return v}
+function perimeter(D,t){let v=$('c');return v&&v.value.trim()!==''?read('c'):pi*(D+t)}
+function arr(n,fn){return Array.from({length:n+1},(_,i)=>fn(i/n,i))}
+function strip(name,C,lo,hi,count=1,n=NPTS,notes=''){let a=arr(n,u=>[C*u,lo(u)]),b=arr(n,u=>[C*u,hi(u)]);if(a.some((p,i)=>p[1]>b[i][1]+1e-7))throw Error('Gjatësia është shumë e vogël për këtë formë.');return {name,count,paths:[a.concat(b.slice().reverse())],a,b,notes}}
+function bounds(paths){let pts=paths.flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+function normalize(p){let [x,y]=bounds(p.paths), mv=v=>[v[0]-x,v[1]-y];return {...p,paths:p.paths.map(a=>a.map(mv)),a:p.a?.map(mv),b:p.b?.map(mv),hole:p.hole?.map(mv)}}
+function dist(a,b){return Math.hypot(...a.map((x,i)=>x-b[i]))}
+function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+function third(a,b,ra,rb,side){let l=dist(a,b);if(l<1e-8)throw Error('Panel me brinjë zero. Kontrollo dimensionet.');let u=(ra*ra-rb*rb+l*l)/(2*l),h2=ra*ra-u*u;if(h2<-1e-5*Math.max(1,ra*ra))throw Error('Gjeometria nuk mund të shpaloset.');let h=Math.sqrt(Math.max(0,h2)),dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;return [a[0]+u*dx-side*h*dy,a[1]+u*dy+side*h*dx]}
+// Shpalosja e një rripi të trekëndëshuar. Çdo diagonale dhe brinjë ruan gjatësinë 3D.
+function flatten(name,A,B,notes='') {
+ let a=[[0,0]],b=[[0,dist(A[0],B[0])]];
+ for(let i=0;i<A.length-1;i++){
+   let an=third(a[i],b[i],dist(A[i],A[i+1]),dist(B[i],A[i+1]),-1);
+   let bn=third(an,b[i],dist(A[i+1],B[i+1]),dist(B[i],B[i+1]),-Math.sign(cross(an,b[i],a[i])));
+   a.push(an);b.push(bn)
+ }
+ return normalize({name,count:1,paths:[a.concat(b.slice().reverse())],a,b,notes,mesh:true});
+}
+function panelize(name,A,B,num=4){let n=A.length-1,step=n/num;return Array.from({length:num},(_,i)=>flatten(name+' · paneli '+(i+1),A.slice(i*step,(i+1)*step+1),B.slice(i*step,(i+1)*step+1),'A dhe B janë skajet e dy rrathëve. Bashko fundin e panelit 1 me fillimin e panelit 2, e kështu me radhë. Provo me letër.'))}
+function circle(name,D){return {name,count:1,paths:[arr(96,u=>[D/2+D/2*Math.cos(tau*u),D/2+D/2*Math.sin(tau*u)])],notes:'Shëno rrethin me rreze '+fmt(D/2)+' mm.'}}
+function solve(id,v){
+ let {D,t,roll}=v,q=(D+t)/2,C=v.C||tau*q,ps=[],note='';
+ if(/^e[0-9]/.test(id)){
+   let {R,A,N}=v;if(!(R>D/2+t))throw Error('R duhet të jetë më e madhe se Ø/2 + trashësia.');
+   let k=Math.tan(rad(A)/(2*N)),m=(R+q)*k,w=u=>(R+q*Math.cos(tau*u))*k;
+   ps.push(strip('Pjesët fundore',C,()=>0,w,2),strip('Pjesët e mesit',C,u=>m-w(u),u=>m+w(u),N-1));
+   note='Bërryl me bashkime të barabarta: '+fmt(A/N)+'° secili. Për bërryl të lakuar është përafrim. Perimetri automatik merret në mes të trashësisë.';
+ }else if(id==='pipe'){
+   ps.push(strip('Fleta e gypit',C,()=>0,()=>v.L,1,4));
+ }else if(id==='cap'){
+   ps.push(circle('Kapaku',D+(v.above?2*t:0)));
+ }else if(id==='con'){
+   let b=(v.B+t)/2,L=v.L;if(!(v.B<D))throw Error('Ø i vogël duhet të jetë më i vogël se Ø i madh.');
+   let g=Math.hypot(L,q-b),ro=g*q/(q-b),ri=g*b/(q-b),a=tau*q/ro;
+   // Divide into as many equal sectors as needed if one sector won't fit the roll.
+   let count=1,p;
+   function sector(n){let angle=a/n,pts=(r)=>arr(96,u=>[r*Math.sin(angle*(u-.5)),r*Math.cos(angle*(u-.5))]);return normalize({name:'Sektori i reduktimit',count:n,paths:[pts(ro).concat(pts(ri).reverse())],notes:'Hap kompasin në '+fmt(ro)+' mm dhe '+fmt(ri)+' mm; shëno këndin '+fmt(angle*180/pi)+'°. Gjatësia e pjerrët: '+fmt(g)+' mm.'})}
+   p=sector(count);while(count<12){let bnd=bounds(p.paths);if(Math.min(bnd[2]-bnd[0],bnd[3]-bnd[1])<=roll)break;p=sector(++count)}
+   ps.push(p);note='Reduktim konik me qendra të njëjta; mat trashësinë dhe kontrollo përshtatjen në skajet e konit.';
+ }else if(id==='ecc'){
+   if(!(v.B<D))throw Error('Ø i vogël duhet të jetë më i vogël se Ø i madh.');
+   let b=(v.B+t)/2;
+   let A=arr(NPTS,u=>[q*Math.cos(tau*u),q*Math.sin(tau*u),0]),B=arr(NPTS,u=>[v.E+b*Math.cos(tau*u),b*Math.sin(tau*u),v.L]);
+   ps=panelize('Reduktimi ekscentrik',A,B,4);note='Përafrim i sipërfaqes në 48 faqe të trekëndëshuara, katër panele. E matet mes qendrave. Paneli 1 fillon nga ana e zhvendosjes.';
+ }else if(id==='er'){
+   if(!(v.B<D&&v.R>D/2+t))throw Error('Kontrollo Ø1 > Ø2 dhe rrezen R.');
+   let b=(v.B+t)/2, ring=(j)=>{let s=j/v.N,a=rad(v.A)*s,r=q+(b-q)*s;return arr(NPTS,u=>[(v.R+r*Math.cos(tau*u))*Math.cos(a),r*Math.sin(tau*u),(v.R+r*Math.cos(tau*u))*Math.sin(a)])};
+   for(let j=0;j<v.N;j++)ps.push(...panelize('Segmenti '+(j+1),ring(j),ring(j+1),4));
+   note='Model i përafërt për bërryl me reduktim gradual: '+v.N+' segmente × 4 panele. Nuk imiton një bërryl me reduktim të shkallëzuar ose saldime të pabarabarta. Kontrollo çdo segment me shabllon letre.';
+ }else if(id==='sq'){
+   let w=(v.B+t)/2,h=(v.H+t)/2;
+   // Four rectangle sides, with exact corners; corresponding circular points by ray.
+   let corners=[[w,-h],[w,h],[-w,h],[-w,-h],[w,-h]];
+   for(let j=0;j<4;j++){
+     let B=arr(12,u=>[corners[j][0]+(corners[j+1][0]-corners[j][0])*u,corners[j][1]+(corners[j+1][1]-corners[j][1])*u,v.L]);
+     let A=B.map(p=>{let a=Math.atan2(p[1],p[0]);return [q*Math.cos(a),q*Math.sin(a),0]});
+     ps.push(flatten('Kalim · ana '+(j+1),A,B,'A = skaji i rrumbullakët; B = skaji drejtkëndor.'))
+   }
+   note='Përafrim i trekëndëzuar i kalimit me qendra të përbashkëta. Katër panele, një për secilën anë të kanalit.';
+ }else if(id==='t90'||id==='t45'){
+   let b=(v.B+t)/2,a=rad(v.A);if(!(v.B<=D))throw Error('Ø e degës nuk mund të jetë më e madhe se Ø kryesor në këtë model.');
+   let s=u=>(Math.sqrt(Math.max(0,q*q-(b*Math.sin(tau*u))**2))-b*Math.cos(tau*u)*Math.cos(a))/Math.sin(a);
+   if(arr(360,s).some(x=>x>=v.H))throw Error('L e degës duhet të jetë më e madhe; mat nga kryqëzimi i boshteve.');
+   let hole=arr(NPTS,u=>{let phi=tau*u,z=Math.sqrt(Math.max(0,q*q-(b*Math.sin(phi))**2)),x=s(u)*Math.cos(a)-b*Math.cos(phi)*Math.sin(a),y=b*Math.sin(phi);return [v.L+x,q*(pi+Math.atan2(y,z))]});
+   if(hole.some(p=>p[0]<=0||p[0]>=v.R+v.L))throw Error('L majtas/djathtas nuk mjafton për vrimën.');
+   ps.push(strip('Dega · prerja e lakuar',tau*b,s,()=>v.H,1,NPTS,'Skaji poshtë përputhet me vrimën në gypin kryesor; mos i këmbe anët.'));
+   ps.push({name:'Gypi kryesor me vrimë',count:1,paths:[[[0,0],[v.L+v.R,0],[v.L+v.R,tau*q],[0,tau*q]],hole],hole,notes:'Skaji i fletës mbyllet përballë degës. X matet nga fundi i majtë; Y përgjatë perimetrit. Prit vrimën në vijën e kuqe të brendshme.'});
+   note='Një degë cilindrike, me boshte që kryqëzohen. Vrima dhe dega llogariten në sipërfaqen e mesme të izolimit. Për trashësi të madhe rregullo faqet e prerjes sipas takimit real.';
+ }else if(id==='y'){
+   let angles=[pi,rad(v.A),-rad(v.A)],names=['Hyrja','Dega 1','Dega 2'],lengths=[v.R,v.L,v.L];
+   // Equal-radius cylinders on three outgoing rays; exposed portion begins at last cylinder intersection.
+   function cut(i,u){let c=q*Math.cos(tau*u),best=0;
+     for(let j=0;j<3;j++)if(j!==i){let delta=angles[i]-angles[j],p=Math.sin(delta),k=Math.cos(delta);if(Math.abs(p)<1e-9)continue;
+       let x=(-Math.abs(c)-c*k)/p,y=(Math.abs(c)-c*k)/p,lo=Math.max(0,Math.min(x,y)),hi=Math.max(x,y);
+       // Intersect with positive half-axis of cylinder j: s*cos(delta)-c*sin(delta)>=0.
+       if(k>1e-9)lo=Math.max(lo,c*p/k);else if(k<-1e-9)hi=Math.min(hi,c*p/k);else if(-c*p<0)continue;
+       if(hi>=lo&&hi>best)best=hi;
+     }return best}
+   for(let i=0;i<3;i++){if(arr(360,u=>cut(i,u)).some(s=>s>=lengths[i]))throw Error('Gjatësia e '+names[i]+' nuk mjafton për nyjën e Y-së.');ps.push(strip(names[i],tau*q,u=>cut(i,u),()=>lengths[i],1,NPTS,'Y simetrik. Orientimi: skaji X=0 në drejtim të brendshëm të planit të kthesës; kontrollo me letër.'))}
+   note='Y simetrik i modeluar me tre cilindra të diametrit të njëjtë. Qendrat takohen në një pikë; jo Y i fabrikuar me trup të zgjeruar ose reduktime.';
+ }
+ return {ps:ps.map(normalize),note};
+}
+function pathD(points,fn){return 'M'+points.map(fn).map(p=>p.map(x=>Number(x.toFixed(3))).join(' ')).join(' L')+' Z'}
+function preview(p){
+ let [x,y,X,Y]=bounds(p.paths),w=X-x,h=Y-y,pad=22,scale=Math.min(320/Math.max(w,1),166/Math.max(h,1)),ww=w*scale,hh=h*scale,bx=(364-ww)/2,by=20;
+ let map=v=>[bx+v[0]*scale,by+hh-v[1]*scale];
+ let paths=p.paths.map((a,i)=>'<path d="'+pathD(a,map)+'" fill="'+(i?'#f5f8fa':'#dae9f0')+'" stroke="#da322e" stroke-width="1.8" stroke-linejoin="round"/>').join('');
+ let hints=p.a&&p.b?p.a.filter((_,i)=>i%Math.max(1,Math.round((p.a.length-1)/8))===0).map((a,i)=>{let j=p.a.indexOf(a),b=p.b[j],m=map(a),n=map(b);return '<path d="M'+m.join(' ')+'L'+n.join(' ')+'" stroke="#5d8da5" stroke-dasharray="3 3" stroke-width=".7"/>'}).join(''):'';
+ return '<svg viewBox="0 0 364 '+Math.max(110,by+hh+48)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shablloni i prerjes">'+paths+hints+'<path d="M'+bx+' '+(by+hh+10)+'h'+ww+'" stroke="#536b78"/><text x="182" y="'+(by+hh+27)+'" font-size="12" text-anchor="middle" fill="#183241">'+fmt(w)+' mm</text><text x="8" y="13" fill="#183241" font-size="10">↑ Y   •   X →</text></svg>'
+}
+function table(p){
+ if(p.a&&p.b){let step=p.mesh?1:Math.max(1,(p.a.length-1)/24),rows=p.a.map((a,i)=>{let b=p.b[i];return i%step===0?'<tr><td>'+i+'</td><td>'+fmt(a[0])+'</td><td>'+fmt(a[1])+'</td><td>'+fmt(b[0])+'</td><td>'+fmt(b[1])+'</td></tr>':''}).join('');return '<div class="table-wrap"><table><thead><tr><th>Pika</th><th>X A</th><th>Y A</th><th>X B</th><th>Y B</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+ if(p.hole)return '<div class="table-wrap"><table><tr><th>Pika</th><th>X vrima</th><th>Y vrima</th></tr>'+p.hole.filter((_,i)=>!(i%2)).map((v,i)=>'<tr><td>'+i+'</td><td>'+fmt(v[0])+'</td><td>'+fmt(v[1])+'</td></tr>').join('')+'</table></div>';
+ return '';
+}
+function download(i){let p=patterns[i],b=bounds(p.paths),w=b[2],h=b[3];let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+(w+20)+'mm" height="'+(h+35)+'mm" viewBox="0 0 '+(w+20)+' '+(h+35)+'">'+p.paths.map(a=>'<path d="'+pathD(a,v=>[v[0]+10,h-v[1]+10])+'" fill="none" stroke="black" stroke-width=".35"/>').join('')+'<path d="M10 '+(h+18)+'h50" stroke="black" stroke-width=".5"/><text x="10" y="'+(h+25)+'" font-size="4">50 mm - print 100%</text></svg>';let url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Izolimet-'+(i+1)+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function simple(poly){for(let i=0;i<poly.length;i++)for(let j=i+2;j<poly.length;j++){if(i===0&&j===poly.length-1)continue;let a=poly[i],b=poly[(i+1)%poly.length],c=poly[j],d=poly[(j+1)%poly.length];if(cross(a,b,c)*cross(a,b,d)<-1e-7&&cross(c,d,a)*cross(c,d,b)<-1e-7)return false}return true}
+function render(result,roll){
+ patterns=result.ps;let total=patterns.reduce((s,p)=>s+p.count,0);
+ $('out').innerHTML='<div class="result-head"><h2>Shabllonet e prerjes</h2><small>'+total+' pjesë · të gjitha matjet në mm</small></div>'+(result.note?'<div class="notice">'+result.note+'</div>':'')+'<div class="notice">Në vizatim e kuqja është prerja. Hap matjet për pikat A/B. Pika (0,0) është këndi poshtë majtas i fletës. SVG është 1:1; kontrollo vijën 50 mm pas printimit.</div>'+patterns.map((p,i)=>{let b=bounds(p.paths),w=b[2]-b[0],h=b[3]-b[1],fit=Math.min(w,h)<=roll+1e-6,t=table(p);return '<section class="pattern"><h3>'+p.name+(p.count>1?' × '+p.count:'')+'</h3><div class="dim">'+fmt(w)+' × '+fmt(h)+' mm</div><div class="paper">'+preview(p)+'</div><small>'+(fit?'Hyn në rrollin '+fmt(roll)+' mm.':'Nuk hyn në rrollin '+fmt(roll)+' mm; duhet ndarë.')+'</small>'+(p.notes?'<p class="notice">'+p.notes+'</p>':'')+(t?'<details><summary>Pikat e matjes (mm)</summary>'+t+'</details>':'')+'<div class="actions"><button data-save="'+i+'">Ruaj shabllonin 1:1</button></div></section>'}).join('')+'<p class="notice">Kontrollo fillimisht me letër dhe mat perimetrin real me shirit Armaflex pa tendosje. Modelet llogariten për sipërfaqen e mesit të izolimit, pa rezervë prerjeje/ngjitjeje. <a href="https://www.armacell.com/sites/default/files/2024-03/Install_ArmaFlex_CompleteGuide.EN_.US_.2023.pdf" target="_blank" rel="noopener">Manuali i montimit</a>.</p>';
+ $('out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('out').addEventListener('click',e=>{let a=e.target.closest('button[data-save]');if(a)download(+a.dataset.save)});
+$('editor').addEventListener('input',()=>{if($('out').innerHTML){$('out').innerHTML='';patterns=[]}$('error').textContent=''});
+$('go').onclick=()=>{
+ $('error').textContent='';$('out').innerHTML='';patterns=[];
+ try{
+   let id=current.id,D=read('d'),t=read('t',true),roll=read('roll'),v={D,t,roll};
+   if(id==='pipe'){v.L=read('r');v.C=perimeter(D,t)}
+   else if(id==='cap'){v.above=read('capType',true)===1}
+   else if(/^e[0-9]/.test(id)||id==='er'){v.R=read('r');v.N=read('n');v.A=current.angle||read('angle');if(id==='er')v.B=read('b');else v.C=perimeter(D,t)}
+   else if(id==='t90'||id==='t45'){v.A=current.angle;v.B=read('b');v.L=read('l');v.R=read('r');v.H=read('h')}
+   else if(id==='y'){v.A=read('angle');v.L=read('l');v.R=read('r')}
+   else{v.B=read('b');v.L=read('r');if(id==='ecc')v.E=read('e',true);if(id==='sq')v.H=read('h')}
+   let result=solve(id,v);if(result.ps.some(p=>p.paths.flat().some(x=>x.some(y=>!Number.isFinite(y)))))throw Error('Kontrollo dimensionet.');if(result.ps.some(p=>p.paths.some(a=>!simple(a))))throw Error('Shablloni kryqëzohet. Përdor më shumë segmente ose kontrollo formën reale.');
+   persist('izt',t);persist('izroll',roll);render(result,roll)
+ }catch(e){$('error').textContent=e.message}
+};
+</script></body></html>
